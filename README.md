@@ -32,9 +32,6 @@ after 25,000 steps.
 - **Three seeds per setting.** Enough to show none of the results is a
   one-run fluke, but too few to characterise the timing distribution. The
   grokking step already varies 2.3× across them.
-<!-- DRAFT (owner to reword): less_data has since been run to 100,000 steps
-without grokking (#7), so this bullet is stale for less_data. no_decay was
-not rerun. -->
 - **"Never" means "not within 25,000 steps".** The no-decay and less-data runs
   might generalise much later.
 - **The 2-D embedding view is lossy:** the top two PCA directions capture only
@@ -44,8 +41,6 @@ not rerun. -->
   shifted the grokking step by 5%. Treat single step numbers as approximate.
 
 ## Follow-ups
-
-<!-- Owner: wording to edit. Each line restates a merged PR's own result; no new claims. -->
 
 - **Weight-decay sweep** ([#5](https://github.com/skape007-ult/grokking-visualiser/pull/5)): within 25,000 steps, no seed grokked at
   weight decay 0.03 or 0.1, 2 of 3 did at 0.3, and all 3 did at 0.5 and 1.0.
@@ -151,18 +146,14 @@ grokking-visualiser/
 
 ## What I'd do next
 
-<!-- DRAFT (owner to reword): the earlier list included the less_data 100k
-run, the weight-decay sweep and the ring explanation, which are now covered
-by the follow-ups above. -->
-
 - Measure the timing distribution properly: 10–20 seeds per setting (three
   seeds already span 4,216–9,868 steps).
-- Test whether the model *uses* its key Fourier frequencies (ablations and
-  Nanda et al.'s restricted/excluded loss), not just whether the embeddings
-  contain them.
-- Locate the weight-decay threshold with more seeds and longer budgets:
-  wd 0.1 seed 0 was still rising at 100,000 steps.
-- Other operations (subtraction, division mod p), other primes, deeper models.
+- Find out whether `less_data` groks with a longer budget (100k+ steps), or
+  never does.
+- Sweep weight decay between 0 and 1 to find where grokking turns on, and
+  how the delay scales.
+- Explain the rings: they are not ordered by number value, which is
+  consistent with Nanda et al.'s Fourier-feature account but not verified here.
 
 ## References
 
