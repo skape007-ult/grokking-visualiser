@@ -14,7 +14,7 @@ The three wd = 1.0 runs were retrained rather than reused, and they **match the 
 | 1 | 5,785 | 5,785 | 0 |
 | 2 | 4,216 | 4,216 | 0 |
 
-The README lists these sorted as 4,216 / 5,785 / 9,868. By seed they run 9,868 / 5,785 / 4,216. Each run's recorded steps and test-accuracy curve also equal the committed `site/data/runs/baseline.json` at its 4-dp rounding.
+When this note was written the README listed these sorted, as 4,216 / 5,785 / 9,868. By seed they run 9,868 / 5,785 / 4,216. Each run's recorded steps and test-accuracy curve also equal the committed `site/data/runs/baseline.json` at its 4-dp rounding.
 
 ## Method
 

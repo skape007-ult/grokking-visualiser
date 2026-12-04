@@ -225,7 +225,9 @@ The original seed-0-only table is in the Phase 1 entry.
 - A tiny numerical perturbation (1e-8) shifted the grokking step by 5%.
   Single-seed step counts should be quoted as approximate.
 
-**Next steps** (all deliberately out of scope here):
+**Next steps** (all deliberately out of scope here; since done: `less_data` at
+100k steps in `less_data_long.md`, the weight-decay sweep in `wd_sweep.md`, and
+the Fourier analysis in `fourier.md`):
 - 10–20 seeds per configuration, to characterise the grokking-step
   distribution (three seeds already span 4 216–9 868).
 - Run `less_data` for 100k+ steps: delayed or never?

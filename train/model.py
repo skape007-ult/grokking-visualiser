@@ -43,7 +43,7 @@ class Block(nn.Module):
     def forward(self, x, last_only: bool = False):
         # last_only: compute only the final position's output. Exact (not an
         # approximation) for the last block, since only '=' feeds the logits,
-        # and ~4x cheaper.
+        # and makes a training step ~2.6x cheaper (~34 -> ~13 ms, notes/log.md).
         B, T, D = x.shape
         Tq = 1 if last_only else T
         split = lambda t, n: t.view(B, n, self.n_heads, self.d_head).transpose(1, 2)
