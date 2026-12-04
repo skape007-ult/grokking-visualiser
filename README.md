@@ -12,17 +12,71 @@ decay it never does.
 
 A 1-layer transformer trained on 30% of all `(a + b) mod 97` sums hits 99%
 training accuracy by step ~130, but only crosses 95% on unseen sums thousands
-of steps later: at step 4,216, 5,785 and 9,868 in three seeds. With weight
-decay switched off and everything else identical, none of the three seeds
-generalises. They memorise just as fast and are still at 3–4% on unseen sums
-after 25,000 steps.
+of steps later: at step 9,868 for seed 0, 5,785 for seed 1 and 4,216 for
+seed 2. With weight decay switched off and everything else identical, none of
+the three seeds generalises. They memorise just as fast and are still at 3–4%
+on unseen sums after 25,000 steps.
 
-| setting (3 seeds each) | test acc ≥ 95% at step | final test acc |
+Each cell lists seeds 0 / 1 / 2 in that order (source: `site/data/runs/*.json`).
+
+| setting | test acc ≥ 95% at step | final test acc (step 25,000) |
 |---|---|---|
-| Standard (weight decay 1.0, 30% of data) | 4,216 / 5,785 / 9,868 | 100% / 100% / 100% |
-| No weight decay | never | 3.0% / 4.1% / 4.3% |
-| More data (60%) | 269 / 370 / 489 | 100% in all three |
-| Less data (15%) | never | 0.4–1.1% (chance ≈ 1%) |
+| Standard (weight decay 1.0, 30% of data) | 9,868 / 5,785 / 4,216 | 100% / 100% / 100% |
+| No weight decay | never | 3.02% / 4.05% / 4.33% |
+| More data (60%) | 370 / 269 / 489 | 100% / 100% / 100% |
+| Less data (15%) | never | 0.53% / 0.35% / 1.09% (chance ≈ 1.03%) |
+
+## Follow-up experiments
+
+Each of these has its own note with the method, full tables and caveats.
+
+**Weight-decay sweep** ([notes/wd_sweep.md](notes/wd_sweep.md), data in
+`notes/wd_sweep.csv` and `notes/wd_sweep_100k.csv`). Within 25,000 steps no seed
+grokked at weight decay 0, 0.03 or 0.1, two of three did at 0.3 (seed 1 at
+20,112, seed 2 at 18,218), and all three did at 0.5 and 1.0. Given 100,000
+steps, seed 0 at 0.3 grokked at 34,305, so its 25,000-step failure was a budget
+effect. At 0.1 seed 0 had reached only 37.72% test accuracy and was still
+rising, and at 0.03 it had reached 5.98%, so these runs do not establish a
+threshold.
+
+**Less data for 100,000 steps** ([notes/less_data_long.md](notes/less_data_long.md),
+data in `notes/less_data_long.csv`). Trained four times longer on 15% of the
+sums, none of the three seeds grokked. They memorised by step 109 and ended at
+0.71%, 0.46% and 0.90% test accuracy for seeds 0, 1 and 2, all below chance
+(1.03%). A later transition is not excluded.
+
+**Fourier analysis of the embeddings** ([notes/fourier.md](notes/fourier.md), data
+in `notes/fourier_m3_*.csv` and `notes/fourier_site_axes.csv`). In the final
+number embeddings, 4 of 48 frequencies carry 92.7–96.4% of the centred energy
+in all three seeds, and the dominant frequencies differ by seed. The rings on
+the site mix two frequencies (12 and 3) rather than tracing one circle. This
+shows structure in the embeddings, not that the model uses it.
+
+**Does the model use those frequencies?** A pre-registered circuit analysis of
+five seeds, retrained on a Linux CPU
+([results](notes/RESULTS_circuit_draft.md),
+[pre-registration](notes/prereg_circuit.md), data in `notes/circuit/*.csv`).
+Removing a seed's 5 key frequencies from the logits dropped training accuracy to
+0.8–5.7% in all five seeds, while removing any of 100 random sets of 5 other
+frequencies left it at 99% or more. Logits restricted to the key frequencies
+reached 50% test accuracy before the full model did, also in all five seeds.
+
+Two of the pre-registered predictions failed:
+- **Sufficiency (P2).** Keeping only the key frequencies gave 100% test accuracy
+  in every seed, but the control failed: at least 95 of 100 random sets had to
+  stay at or below 5% test accuracy, and only 88 did in seeds 3 and 4. By the
+  pre-registered rule this makes P2 inconclusive, not passed.
+- **Timing (P5).** The logit measures were predicted to start changing before
+  the test-accuracy jump and finish after it. Three of the six checks failed:
+  restricted loss finished after the jump in 0 of 5 seeds, excluded loss
+  started before it in 2 of 5 and finished after it in 1 of 5.
+
+All of this is measured at the logits. It does not show how the network computes
+those terms internally.
+
+**Reproducibility** ([notes/repro.md](notes/repro.md)). Rerunning seed 0 on the
+same M3 was bit-identical. A Linux CPU gave the same seed order with grokking
+steps within 5.8%.
 
 ## Limitations
 
@@ -31,8 +85,9 @@ after 25,000 steps.
 - **Three seeds per setting.** Enough to show none of the results is a
   one-run fluke, but too few to characterise the timing distribution. The
   grokking step already varies 2.3× across them.
-- **"Never" means "not within 25,000 steps".** The no-decay and less-data runs
-  might generalise much later.
+- **"Never" means "not within 25,000 steps".** The less-data runs were extended
+  to 100,000 steps and still did not generalise; the no-decay runs were not
+  extended. Either might generalise much later.
 - **The 2-D embedding view is lossy:** the top two PCA directions capture only
   8–27% of the embedding variance. It shows dominant structure, not
   everything the network learned.
@@ -68,7 +123,7 @@ or step by step:
 cd site && python3 -m http.server 8000             # open http://localhost:8000
 ```
 
-Training is bit-identical on the same machine and software stack (Apple M3 CPU, torch 2.15.0); across hardware, the grokking steps were within ~6% with the same seed order in a 3-seed check ([notes/repro.md](notes/repro.md)).
+Training is bit-identical on the same machine and software stack at a fixed thread count (Apple M3 CPU, torch 2.15.0); across hardware, the grokking steps were within ~6% with the same seed order in a 3-seed check ([notes/repro.md](notes/repro.md)).
 Opening `site/index.html` straight from disk won't work (browsers block `fetch`
 on `file://`), so serve it over HTTP as above.
 
@@ -121,6 +176,14 @@ grokking-visualiser/
 │   └── data/                     manifest.json + runs/*.json (generated, committed)
 ├── notes/
 │   ├── log.md                    dated work log of every attempt + summary
+│   ├── wd_sweep.*                weight-decay sweep: note, script, data, plot (+ wd_sweep_100k.csv)
+│   ├── less_data_long.*          less_data at 100,000 steps: note, script, data, plot
+│   ├── fourier.md, fourier_*     Fourier analysis of the embeddings: note, script, data, plots
+│   ├── prereg_circuit.md         pre-registration of the circuit analysis
+│   ├── RESULTS_circuit_draft.md  circuit analysis results, including failed predictions
+│   ├── circuit/                  circuit analysis script, data, plot
+│   ├── repro.md                  same-machine and cross-hardware reproducibility
+│   ├── branches_report.md        remote branches: merged or not, commit authors
 │   ├── plots/                    phase0_baseline.png, phase1_sweep.png
 │   └── screenshots/              desktop, mobile, scrub.gif
 └── outputs/                      (gitignored) raw metrics + embedding snapshots
@@ -130,12 +193,11 @@ grokking-visualiser/
 
 - Measure the timing distribution properly: 10–20 seeds per setting (three
   seeds already span 4,216–9,868 steps).
-- Find out whether `less_data` groks with a longer budget (100k+ steps), or
-  never does.
-- Sweep weight decay between 0 and 1 to find where grokking turns on, and
-  how the delay scales.
-- Explain the rings: they are not ordered by number value, which is
-  consistent with Nanda et al.'s Fourier-feature account but not verified here.
+- Extend the low-weight-decay runs: seeds 1 and 2 at 100,000 steps, and a longer
+  budget at 0.1, where seed 0 was still improving when it stopped.
+- Look inside the network: test whether MLP neurons compute the cos/sin products
+  that Nanda et al. describe. The circuit analysis here stops at the logits.
+- Try other operations, primes and model sizes.
 
 ## References
 
@@ -150,9 +212,9 @@ Demo video: https://youtu.be/46L25QsymwI
 
 ## Appendix: build notes by phase
 
-What was built in each phase and why the key decisions were made. Numbers
-here are as of each phase (seed 0 only until the review passes); the current
-results are in [The finding](#the-finding). The full dated log, including
+What was built in each phase and why the key decisions were made. The results
+quoted for Phases 0–3 are seed 0 only, updated to the data now in `site/data/`;
+all seeds are in [The finding](#the-finding). The full dated log, including
 failures, is in [`notes/log.md`](notes/log.md).
 
 ### Phase 0 — Make it grok
@@ -160,7 +222,7 @@ failures, is in [`notes/log.md`](notes/log.md).
 **What was built.** A config-driven training pipeline (`train/`) for a
 1-layer transformer on `(a + b) mod 97`, and a baseline run that reproduces
 grokking: train accuracy hits 99% by step 130, test accuracy stays near chance
-for thousands of steps, then jumps to 95% at step ~10 000
+for thousands of steps, then jumps to 95% at step 9,868
 (`notes/plots/phase0_baseline.png`). It worked on the first attempt — see
 `notes/log.md`.
 
@@ -195,15 +257,16 @@ validator for the data the site consumes (`site/data/`).
 
 | run (UI label) | change | outcome (25 000 steps) |
 |---|---|---|
-| `baseline` ("Standard training") | — | groks: test acc 95% at step ~10 000 |
-| `no_decay` ("No weight decay") | weight decay 0 | memorises, test acc stuck at 3% |
-| `more_data` ("More training data") | 60% of pairs | generalises almost immediately (95% at step 378) |
-| `less_data` ("Less training data") | 15% of pairs | memorises, test acc at chance (~1%) |
+| `baseline` ("Standard training") | — | groks: test acc 95% at step 9,868 |
+| `no_decay` ("No weight decay") | weight decay 0 | memorises, test acc stuck at 3.02% |
+| `more_data` ("More training data") | 60% of pairs | generalises almost immediately (95% at step 370) |
+| `less_data` ("Less training data") | 15% of pairs | memorises, test acc below chance (0.53%; chance is 1.03%) |
 
 Diagnostic plot: `notes/plots/phase1_sweep.png`.
 
 **Key decisions and why.**
-- *200 log-spaced recorded steps, 40 embedding snapshots.* Grokking spans
+- *200 log-spaced recorded steps, 40 embedding snapshots* (the base schedule;
+  the second review pass added extra ones around the transition). Grokking spans
   four orders of magnitude of steps, so linear spacing would waste almost every
   point on the flat tail.
 - *PCA basis fitted once per run, on the final snapshot,* and every frame is
@@ -280,9 +343,10 @@ Screenshots and the GIF (from `check_site.py --screenshots`): `notes/screenshots
   `aria-pressed`; the slider has a label and an `aria-valuetext` that mirrors
   the readout; visible focus rings; everything works from the keyboard (Tab to
   a run, Enter/Space to select, arrows/Home/End on the slider).
-- Page weight: the initial view is ~103 KB gzipped (Chart.js ~70 KB, baseline
-  run JSON ~24 KB, page/CSS/JS ~9 KB). The other runs (~24 KB gzipped each)
-  load only when selected. `site/` contains nothing unused.
+- Page weight: the initial view is ~112 KB gzipped (Chart.js ~70 KB, baseline
+  run JSON ~32 KB, page/CSS/JS/manifest ~11 KB), measured as bytes transferred
+  from the live site, with 1 KB = 1,000 bytes. The other runs (26–32 KB gzipped
+  each) load only when selected. `site/` contains nothing unused.
 
 ### Review pass (after Phase 4)
 
@@ -307,7 +371,7 @@ A full review of the code produced these fixes. All are covered by new
 
 - **Three seeds per setting** (`SEEDS` in `config.py`, `--seed` on
   `train.py`). Every conclusion held in all three: standard training groks
-  (95% at 4,216 / 5,785 / 9,868), no weight decay never does (3–4% final),
+  (95% at 9,868 / 5,785 / 4,216 for seeds 0 / 1 / 2), no weight decay never does (3–4% final),
   more data has almost no delay, and less data stays at chance. The site
   draws the other two seeds as faint lines, and the explanation text quotes
   ranges, checked against the data by `check_site.py`.

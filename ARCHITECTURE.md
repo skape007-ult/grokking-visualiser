@@ -82,16 +82,18 @@ The project is two halves that only meet through JSON files:
 - **`Block`**: multi-head causal self-attention (no LayerNorm) + ReLU MLP, each
   with a residual connection. With `last_only=True` (used for the last block)
   it computes queries and the MLP for the final position only. This is exact,
-  because only that position feeds the logits, and it is ~2.6× faster.
+  because only that position feeds the logits, and it makes a training step
+  ~2.6× faster.
 - Initialisation: Gaussian scaled by 1/√fan_in, zero biases (as in Nanda et al.).
 
 ### 4. Training — `train/train.py`
 
-`python train/train.py --run <id> [--seed N] [--set key=value …] [--tag name]`
+`python train/train.py --run <id> [--seed N] [--set key=value …] [--tag name] [--checkpoints]`
 
 - **`set_seed(seed)`** seeds Python, NumPy and torch (and CUDA if present), and
   turns on `torch.use_deterministic_algorithms`. Together with the CPU device,
-  this makes a run bit-for-bit repeatable.
+  this makes a run bit-for-bit repeatable on the same machine and software
+  stack at a fixed thread count.
 - **`pick_device(name)`**: `"auto"` → CUDA → MPS → CPU. The config defaults to
   `"cpu"`.
 - **`log_steps(final, n)`**: exactly n distinct, log-spaced integer steps from
@@ -112,7 +114,8 @@ The project is two halves that only meet through JSON files:
   `cfg.steps` steps. At each recorded step it evaluates on the full train and
   test sets, and at snapshot steps it stores the number embeddings. It writes
   `outputs/<name>/run.json` (config, runtime info, metric arrays, snapshot
-  steps) and `embeddings.npy` (snapshots × p × d_model).
+  steps) and `embeddings.npy` (snapshots × p × d_model). With `--checkpoints`
+  it also writes `checkpoints.pt`, the weights at every recorded step.
   - The loss is computed in float64, or float32 on MPS, which has no float64.
     The dtype actually used is recorded.
 
@@ -141,7 +144,7 @@ The project is two halves that only meet through JSON files:
   the full data. The other seeds supply `seed_runs` (accuracy curves only).
 - **`export()`** calls `build()` first, so a missing or stale run aborts
   before anything is written. It then replaces `site/data/runs/` and writes
-  `manifest.json`. Run files are compact (~70 KB each, ~24 KB gzipped).
+  `manifest.json`. Run files are compact (79–100 KB each, 26–32 KB gzipped).
 
 ### 7. Validation — `train/validate.py`
 
