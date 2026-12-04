@@ -30,5 +30,6 @@ The branch that adds this file, `docs/readme-sync`, is not in the table.
   comparison. The full original notes and tables exist only on these branches
   and their pull requests.
 - **`claude/amazing-hamilton-7hqszu`** (#9) edits the same README sections as
-  `docs/readme-sync`, so merging both will conflict. It also changes
-  `og:description` in `site/index.html`, which `docs/readme-sync` does not.
+  `docs/readme-sync`, so merging both will conflict. The README is the
+  only file it changes: an earlier commit on it edited `og:description` in
+  `site/index.html`, and a later one (`2ab5815`) reverted that.

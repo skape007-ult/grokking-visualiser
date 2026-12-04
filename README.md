@@ -283,7 +283,7 @@ Diagnostic plot: `notes/plots/phase1_sweep.png`.
 **What was built.** `site/`: a static page (plain HTML + vanilla JS +
 Chart.js 4.4.1 from jsDelivr, no build step) showing train and test
 accuracy on a log-step axis, with a slider that moves a marker along the
-chart and updates a readout ("Step 9,675 — train 100%, test 94%"). A
+chart and updates a readout ("Step 9,868 — train 100%, test 97%"). A
 GitHub Actions workflow publishes `site/` to GitHub Pages.
 
 **Key decisions and why.**

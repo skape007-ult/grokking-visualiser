@@ -90,5 +90,10 @@ floating-point sums in different orders, and floating-point addition is not asso
 thread count changes how the work is split and can do the same. Grokking
 amplifies these tiny differences over thousands of AdamW steps, so the 95%
 crossing can move even when the seed is the same. This is the expected
-explanation and was not isolated here: no experiment varied the backend or the
-thread count on its own.
+explanation and was not isolated here: no experiment in this note varied the
+backend or the thread count on its own. A later check did vary the thread count
+alone, on one Linux machine: baseline seed 1 differed from the first step and
+grokked at 6,138 with 1 thread instead of 5,901 with 4 (see "Reproducibility" in
+[`RESULTS_circuit_draft.md`](RESULTS_circuit_draft.md)). The backend has still not
+been varied on its own, and the cause of the M3 and cloud differences above is
+untested.
