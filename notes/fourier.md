@@ -29,7 +29,8 @@ the outputs are missing):
   snapshots of the 97 number-token rows of `W_E`.
 - Grokking steps (first recorded step with test accuracy ≥ 95%, from each
   `run.json`) are **seed 0 = 9,868, seed 1 = 5,785, seed 2 = 4,216**. The
-  README lists the same three values sorted, not by seed. All three runs end at
+  README listed the same three values sorted, not by seed, when this note was
+  written. All three runs end at
   100% test accuracy.
 
 ## Method
@@ -210,7 +211,9 @@ hardware. Numbers for the cloud run other than those above were not compared.
 - Key frequencies differ across seeds.
 - The cloud-CPU and M3 runs grok in the same seed order, within about 6%.
 
-**Not tested:**
+**Not tested in this note** (logit-level ablations and restricted/excluded
+measures were run later on retrained models, see
+[`RESULTS_circuit_draft.md`](RESULTS_circuit_draft.md)):
 
 - Whether the model *uses* these frequencies to compute the answer. Not checked:
   the logit-level trig-identity form (logits ∝ Σ_k cos(2πk(a+b−c)/p)), `W_U`,
