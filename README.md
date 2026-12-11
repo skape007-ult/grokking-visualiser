@@ -5,6 +5,7 @@ suddenly *generalise* thousands of steps later, and see that without weight
 decay it never does.
 
 **Live:** [skape007-ult.github.io/grokking-visualiser/](https://skape007-ult.github.io/grokking-visualiser/)
+· **Demo video:** [youtu.be/46L25QsymwI](https://youtu.be/46L25QsymwI)
 
 ![Dragging the step slider through training: test accuracy jumps late and the number embeddings organise into rings](notes/screenshots/scrub.gif)
 
@@ -41,9 +42,9 @@ threshold.
 
 **Less data for 100,000 steps** ([notes/less_data_long.md](notes/less_data_long.md),
 data in `notes/less_data_long.csv`). Trained four times longer on 15% of the
-sums, none of the three seeds grokked. They memorised by step 109 and ended at
-0.71%, 0.46% and 0.90% test accuracy for seeds 0, 1 and 2, all below chance
-(1.03%). A later transition is not excluded.
+sums, none of the three seeds grokked. They memorised by step 109 and ended
+at or near chance (0.71 / 0.46 / 0.90% vs chance 1.03%). A later transition is
+not excluded.
 
 **Fourier analysis of the embeddings** ([notes/fourier.md](notes/fourier.md), data
 in `notes/fourier_m3_*.csv` and `notes/fourier_site_axes.csv`). In the final
@@ -183,7 +184,6 @@ grokking-visualiser/
 │   ├── RESULTS_circuit_draft.md  circuit analysis results, including failed predictions
 │   ├── circuit/                  circuit analysis script, data, plot
 │   ├── repro.md                  same-machine and cross-hardware reproducibility
-│   ├── branches_report.md        remote branches: merged or not, commit authors
 │   ├── plots/                    phase0_baseline.png, phase1_sweep.png
 │   └── screenshots/              desktop, mobile, scrub.gif
 └── outputs/                      (gitignored) raw metrics + embedding snapshots
@@ -205,8 +205,6 @@ grokking-visualiser/
   Beyond Overfitting on Small Algorithmic Datasets.* [arXiv:2201.02177](https://arxiv.org/abs/2201.02177)
 - Nanda, Chan, Lieberum, Smith & Steinhardt (2023). *Progress measures for
   grokking via mechanistic interpretability.* [arXiv:2301.05217](https://arxiv.org/abs/2301.05217)
-
-Demo video: https://youtu.be/46L25QsymwI
 
 ---
 
